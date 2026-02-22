@@ -1375,44 +1375,62 @@ def extract_words(board):
     Bu kod, tahtaya soldan sağa ve yukarıdan aşağıya bakar,
     karşısına gelen tüm harf veya harf gruplarını, başlangıç koordinatları ve yön bilgisiyle birlikte döner.
     """
-    #import numpy as np
-    #board=np.array(board)
-    size = board.shape[0]
+    # NumPy array veya iç içe Python listesi ile çalışabilsin.
+    size = len(board)
     words = []
+    gorulen = set()
+
+    def hucre(y, x):
+        return board[y][x]
+
+    def kelime_ekle(kelime, start_xy, orientation):
+        key = (kelime, start_xy, orientation)
+        if key not in gorulen:
+            gorulen.add(key)
+            words.append(key)
 
     # Soldan sağa tarama (satırlar)
     for y in range(size):
         word = ''
         start_x = None
         for x in range(size):
-            if board[y, x] != '':
+            if hucre(y, x) != '':
                 if word == '':
                     start_x = x
-                word += board[y, x]
+                word += hucre(y, x)
             else:
                 if len(word) >= 1:
-                    words.append((word, (start_x, y), 'horizontal'))
+                    kelime_ekle(word, (start_x, y), 'horizontal')
                 word = ''
                 start_x = None
         if len(word) >= 1:
-            words.append((word, (start_x, y), 'horizontal'))
+            kelime_ekle(word, (start_x, y), 'horizontal')
 
     # Yukarıdan aşağıya tarama (sütunlar)
     for x in range(size):
         word = ''
         start_y = None
         for y in range(size):
-            if board[y, x] != '':
+            if hucre(y, x) != '':
                 if word == '':
                     start_y = y
-                word += board[y, x]
+                word += hucre(y, x)
             else:
                 if len(word) >= 1:
-                    words.append((word, (x, start_y), 'vertical'))
+                    kelime_ekle(word, (x, start_y), 'vertical')
                 word = ''
                 start_y = None
         if len(word) >= 1:
-            words.append((word, (x, start_y), 'vertical'))
+            kelime_ekle(word, (x, start_y), 'vertical')
+
+    # Her dolu hücreyi tek harfli anchor olarak da ekle.
+    # Böylece kelimeciğin sonundaki (veya ortasındaki) harflerden de genişletme yapılabilir.
+    for y in range(size):
+        for x in range(size):
+            if hucre(y, x) != '':
+                tek_harf = hucre(y, x)
+                kelime_ekle(tek_harf, (x, y), 'horizontal')
+                kelime_ekle(tek_harf, (x, y), 'vertical')
 
     return words
 
